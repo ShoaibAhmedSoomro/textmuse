@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>TextMuse: make your writing sound natural</title>
+  <meta name="description" content="Paste your text or open a file, press Humanize, and copy a natural-sounding version. Runs on your device, works offline.">
+  <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1113" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=2">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css?v=9">
+</head>
+<body class="tool-page">
+  <a class="skip" href="#input">Skip to the text box</a>
+
+  <header class="bar">
+    <a class="brand" href="index.html" aria-label="TextMuse home"><img src="assets/logo.svg?v=2" alt="">TextMuse</a>
+    <span class="offline-badge" title="Your text never leaves this device">Works offline</span>
+    <nav aria-label="Main">
+      <a href="faq.html">Help</a>
+    </nav>
+  </header>
+
+  <main class="work">
+    <section class="pane pane-in" aria-labelledby="in-title">
+      <div class="pane-head">
+        <h1 class="pane-title" id="in-title"><span class="num">1</span>Paste your text</h1>
+        <div class="pane-tools">
+          <label class="btn btn-quiet btn-sm" for="file">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15l3-3 3 3"/></svg>
+            Open a file
+          </label>
+          <input class="visually-hidden" type="file" id="file" accept=".txt,.md,.tex,.docx,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+          <button class="btn btn-ghost btn-sm" id="clear" type="button" hidden>Clear</button>
+        </div>
+      </div>
+      <div class="file-chip" id="file-chip" hidden>
+        <strong id="file-name"></strong>
+        <span id="file-note"></span>
+      </div>
+      <div class="drop" id="drop">
+        <textarea id="input" spellcheck="true" aria-label="Your text" placeholder="Paste or type your text here.&#10;&#10;You can also drop a Word (.docx), .txt, .md or .tex file on this box."></textarea>
+      </div>
+      <p class="pane-foot" id="in-count" aria-live="polite">0 words</p>
+    </section>
+
+    <section class="controls" aria-label="Rewrite settings">
+      <button class="btn btn-primary btn-go" id="go" type="button">
+        <span class="num num-on-accent" aria-hidden="true">2</span>Humanize
+      </button>
+      <div class="options">
+        <fieldset class="seg" id="strength">
+          <legend>How much to change</legend>
+          <div class="seg-row">
+            <label><input type="radio" name="strength" value="light"><span>Light</span></label>
+            <label><input type="radio" name="strength" value="medium" checked><span>Medium</span></label>
+            <label><input type="radio" name="strength" value="strong"><span>Strong</span></label>
+          </div>
+        </fieldset>
+        <label class="check"><input type="checkbox" id="keep" checked>Keep the same word count</label>
+        <details class="more">
+          <summary>More options</summary>
+          <label class="field" for="protect">Words to keep unchanged</label>
+          <input type="text" id="protect" placeholder="e.g. photosynthesis, Smith Model" autocomplete="off">
+          <p class="hint">Separate with commas. Quotes, numbers, citations, links and maths are always kept.</p>
+          <label class="check"><input type="checkbox" id="dashes" checked>Replace long dashes (—) with commas</label>
+        </details>
+      </div>
+    </section>
+
+    <section class="pane pane-out" aria-labelledby="out-title">
+      <div class="pane-head">
+        <h2 class="pane-title" id="out-title"><span class="num">3</span>Copy your new text</h2>
+        <div class="pane-tools">
+          <button class="btn btn-primary btn-sm" id="copy" type="button" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
+            Copy
+          </button>
+          <button class="btn btn-quiet btn-sm" id="download" type="button" disabled>Download</button>
+        </div>
+      </div>
+      <div class="output" id="output" tabindex="0" role="region" aria-label="Your new text">
+        <p class="empty">Your new text will appear here.</p>
+      </div>
+      <div class="pane-foot out-foot">
+        <span id="out-stats" aria-live="polite"></span>
+        <span class="out-actions">
+          <label class="check check-sm" id="marks-wrap" hidden><input type="checkbox" id="marks" checked>Highlight changes</label>
+          <button class="btn btn-ghost btn-sm" id="again" type="button" hidden>Try another version</button>
+        </span>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="engine.js?v=3"></script>
+  <script src="docx.js?v=2"></script>
+  <script>
+    (function () {
+      "use strict";
+      var $ = function (id) { return document.getElementById(id); };
+      var input = $("input"), output = $("output"), go = $("go"), copyBtn = $("copy"), downloadBtn = $("download");
+      var state = { seed: 0, result: null, docx: null, fileName: "", docxBlob: null };
+
+      // ---------- remembered settings (never your text)
+      var saved = {};
+      try { saved = JSON.parse(localStorage.getItem("textmuse-settings") || "{}"); } catch (e) {}
+      if (/^(light|medium|strong)$/.test(saved.strength)) document.querySelector('input[name="strength"][value="' + saved.strength + '"]').checked = true;
+      if (saved.keep === false) $("keep").checked = false;
+      if (saved.dashes === false) $("dashes").checked = false;
+      if (typeof saved.protect === "string") $("protect").value = saved.protect;
+
+      function settings() {
+        var s = {
+          strength: document.querySelector('input[name="strength"]:checked').value,
+          keep: $("keep").checked, dashes: $("dashes").checked, protect: $("protect").value
+        };
+        try { localStorage.setItem("textmuse-settings", JSON.stringify(s)); } catch (e) {}
+        return s;
+      }
+
+      function toast(msg) {
+        var t = $("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(toast.timer);
+        toast.timer = setTimeout(function () { t.classList.remove("show"); }, 2400);
+      }
+
+      function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
+
+      function updateCount() {
+        $("in-count").textContent = plural(TextMuse.countWords(input.value), "word");
+        $("clear").hidden = !input.value && !state.docx;
+      }
+
+      // ---------- files
+      function setFile(name, docx) {
+        state.fileName = name;
+        state.docx = docx;
+        $("file-chip").hidden = !name;
+        $("file-name").textContent = name;
+        $("file-note").textContent = docx ? "Formatting is kept. Press Clear to type your own text instead." : "";
+        input.readOnly = !!docx;
+      }
+
+      function openFile(file) {
+        if (!file) return;
+        var isDocx = /\.docx$/i.test(file.name);
+        if (!isDocx && !/\.(txt|md|tex|text)$/i.test(file.name) && !/^text\//.test(file.type)) {
+          toast("TextMuse opens Word (.docx), .txt, .md and .tex files.");
+          return;
+        }
+        if (file.size > 30 * 1024 * 1024) { toast("That file is too big (over 30 MB)."); return; }
+        var job = isDocx
+          ? file.arrayBuffer().then(TextMuseDocx.open).then(function (d) { setFile(file.name, d); return d.text; })
+          : file.text().then(function (t) { setFile(file.name, null); return t; });
+        job.then(function (text) {
+          input.value = text;
+          updateCount();
+          clearOutput();
+          toast("Opened " + file.name);
+        }, function (err) {
+          toast(err && err.message ? err.message : "Couldn't open that file.");
+        });
+      }
+
+      $("file").addEventListener("change", function () { openFile(this.files[0]); this.value = ""; });
+      ["dragenter", "dragover"].forEach(function (ev) {
+        $("drop").addEventListener(ev, function (e) { e.preventDefault(); $("drop").classList.add("is-over"); });
+      });
+      ["dragleave", "drop"].forEach(function (ev) {
+        $("drop").addEventListener(ev, function () { $("drop").classList.remove("is-over"); });
+      });
+      $("drop").addEventListener("drop", function (e) {
+        e.preventDefault();
+        if (e.dataTransfer.files.length) openFile(e.dataTransfer.files[0]);
+      });
+
+      $("clear").addEventListener("click", function () {
+        input.value = "";
+        setFile("", null);
+        updateCount();
+        clearOutput();
+        input.focus();
+      });
+      input.addEventListener("input", updateCount);
+
+      // ---------- rewrite
+      function clearOutput() {
+        state.result = null;
+        state.docxBlob = null;
+        output.innerHTML = '<p class="empty">Your new text will appear here.</p>';
+        $("out-stats").textContent = "";
+        copyBtn.disabled = downloadBtn.disabled = true;
+        $("again").hidden = $("marks-wrap").hidden = true;
+      }
+
+      function render() {
+        var r = state.result;
+        if (!r) return;
+        if ($("marks").checked && r.html) output.innerHTML = r.html;
+        else output.textContent = r.text;
+      }
+
+      function run() {
+        var text = input.value;
+        if (!text.trim()) { toast("Paste some text first."); input.focus(); return; }
+        var s = settings();
+        var opts = {
+          strength: s.strength, keepWordCount: s.keep, fixDashes: s.dashes,
+          protect: s.protect.split(","), seed: state.seed, used: {}
+        };
+
+        if (state.docx) {
+          var changes = 0, hidden = 0, i = 0;
+          go.disabled = true;
+          TextMuseDocx.save(state.docx, function (piece, before) {
+            var r = TextMuse.rewrite(piece, Object.assign({}, opts, { before: before, seed: state.seed * 7919 + i++ }));
+            changes += r.changes; hidden += r.hidden;
+            return r.text;
+          }, opts.protect).then(function (res) {
+            state.docxBlob = res.blob;
+            done({ text: res.text, html: "", changes: changes, hidden: hidden,
+                   wordsBefore: TextMuse.countWords(text), wordsAfter: TextMuse.countWords(res.text) });
+          }, function () {
+            toast("Couldn't rewrite this Word file. Copy its text into the box instead.");
+          }).then(function () { go.disabled = false; });
+          return;
+        }
+        done(TextMuse.rewrite(text, opts));
+      }
+
+      function done(r) {
+        state.result = r;
+        render();
+        var parts = [r.changes ? "Changed " + plural(r.changes, "place") : "Nothing needed changing"];
+        parts.push(r.wordsAfter === r.wordsBefore
+          ? plural(r.wordsAfter, "word") + ", same as before"
+          : r.wordsBefore + " → " + plural(r.wordsAfter, "word"));
+        if (r.hidden) parts.push("removed " + plural(r.hidden, "hidden character"));
+        $("out-stats").textContent = parts.join(" · ");
+        copyBtn.disabled = downloadBtn.disabled = false;
+        downloadBtn.textContent = state.docx ? "Download Word file" : "Download";
+        $("again").hidden = false;
+        $("marks-wrap").hidden = !r.html;
+        if (matchMedia("(max-width: 860px)").matches) $("out-title").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      go.addEventListener("click", run);
+      $("again").addEventListener("click", function () { state.seed++; run(); });
+      $("marks").addEventListener("change", render);
+      document.addEventListener("keydown", function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); run(); }
+      });
+      // Changing a setting after a rewrite redoes it, so the result always matches the settings shown.
+      ["keep", "dashes", "protect"].forEach(function (id) { $(id).addEventListener("change", function () { if (state.result) run(); }); });
+      $("strength").addEventListener("change", function () { if (state.result) run(); });
+
+      // ---------- copy and download
+      copyBtn.addEventListener("click", function () {
+        var text = state.result ? state.result.text : "";
+        var fallback = function () {
+          var ta = document.createElement("textarea");
+          ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+          document.body.removeChild(ta);
+          toast(ok ? "Copied" : "Couldn't copy. Select the text and copy it yourself.");
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(function () { toast("Copied"); }, fallback);
+        } else fallback();
+      });
+
+      downloadBtn.addEventListener("click", function () {
+        if (!state.result) return;
+        var base = (state.fileName || "textmuse").replace(/\.[^.]+$/, "");
+        var ext = state.docx ? ".docx" : ((state.fileName.match(/\.(md|tex)$/i) || [".txt"])[0]);
+        var blob = state.docxBlob || new Blob([state.result.text], { type: "text/plain;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = base + " (TextMuse)" + ext;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      });
+
+      updateCount();
+
+      // Offline support: keep a copy of the app on this device (needs http/https; opening the file directly works anyway).
+      if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+        navigator.serviceWorker.register("sw.js").catch(function () {});
+      }
+    })();
+  </script>
+</body>
+</html>

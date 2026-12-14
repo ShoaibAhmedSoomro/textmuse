@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How it works · TextMuse</title>
+  <meta name="description" content="What TextMuse changes in your text, what it never touches, and its limits.">
+  <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1113" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=2">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css?v=9">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+
+  <header class="bar">
+    <a class="brand" href="index.html" aria-label="TextMuse home"><img src="assets/logo.svg?v=2" alt="">TextMuse</a>
+    <nav aria-label="Main">
+      <a href="faq.html">Help</a>
+      <a class="btn btn-primary" href="index.html">Open the tool</a>
+    </nav>
+  </header>
+
+  <main class="page" id="content">
+<h1>How it works</h1>
+    <p class="lead">TextMuse follows a set of careful rewriting rules. It uses no AI model and no internet connection, so it is fast, private, and gives the same result for the same text.</p>
+
+    <h2>What it changes</h2>
+    <p>It reads your text three times:</p>
+    <ol>
+      <li><strong>Stiff phrases.</strong> Wording like “it is important to note that” or “plays a crucial role in” becomes plainer wording.</li>
+      <li><strong>Sentence openers.</strong> Repeated openers like “Furthermore,” and “Moreover,” are varied. These are only changed at the start of a sentence.</li>
+      <li><strong>Single words.</strong> Overused words like “utilize”, “robust” and “showcase” become simpler ones like “use”, “strong” and “show”.</li>
+    </ol>
+    <p>It also removes hidden characters some tools leave in text, and can turn long dashes (—) into commas.</p>
+    <p>It knows about 260 rules. It avoids picking the same replacement again and again, and keeps capital letters and “a” or “an” correct.</p>
+
+    <h2>What it never touches</h2>
+    <ul>
+      <li>Quotations, numbers and citations</li>
+      <li>Links and email addresses</li>
+      <li>Maths, LaTeX commands and environments, and code</li>
+      <li>Any words you list as words to keep</li>
+    </ul>
+
+    <h2>Keeping your word count</h2>
+    <p>With <strong>Keep the same word count</strong> ticked, a phrase is only replaced by one with the same number of words. Words are counted the way Word counts them.</p>
+
+    <h2>Word documents</h2>
+    <p>A Word file is changed piece by piece, inside your document, so bold, italics, headings, tables and pictures stay where they were.</p>
+
+    <h2>Limits</h2>
+    <ul>
+      <li>It changes wording, not ideas. It won't restructure an argument or fix facts.</li>
+      <li>It doesn't check grammar. Read the result before you use it.</li>
+      <li>A rare replacement may not fit its sentence. Press <strong>Try another version</strong>, or choose <strong>Light</strong>.</li>
+    </ul>
+  </main>
+
+  <footer class="foot">
+    <nav aria-label="Footer">
+      <a href="index.html">Open the tool</a>
+      <a href="faq.html">Help</a>
+      <a href="how-it-works.html" aria-current="page">How it works</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+    </nav>
+  </footer>
+</body>
+</html>
