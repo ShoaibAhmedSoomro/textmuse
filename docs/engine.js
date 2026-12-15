@@ -36,6 +36,15 @@
     "in today's fast-paced digital era": ["today", "these days", "nowadays"],
     "in today's digital age": ["today", "in the digital era", "these days"],
     "in today's digital era": ["today", "these days", "nowadays"],
+    "rapidly evolving": ["fast-changing", "quickly changing", "constantly shifting"],
+    "rapidly changing": ["fast-changing", "quickly shifting", "constantly changing"],
+    "digital landscape": ["digital world", "digital space", "online world"],
+    "competitive advantage": ["competitive edge"],
+    "ethical implications": ["ethical consequences", "ethical effects", "moral implications"],
+    "in the years to come": ["in the years ahead", "in the coming years", "in the years that follow", "for many years to come"],
+    "can leverage": ["can use", "can harness", "can draw on"],
+    "will ensure": ["will guarantee"],
+    "significant improvements": ["real gains", "major gains", "clear improvements"],
     "in today's world": ["today", "these days", "nowadays", "in modern times", "in our time"],
     "in this day and age": ["today", "these days", "nowadays", "in the world of today"],
     "it is important to note that": ["note that", "notably,", "importantly,", "it is worth pointing out that"],
@@ -127,7 +136,7 @@
     "utilize": ["use", "employ"], "utilizes": ["uses", "employs"], "utilized": ["used", "employed"], "utilizing": ["using", "employing"],
     "utilise": ["use", "employ"], "utilises": ["uses", "employs"], "utilised": ["used", "employed"], "utilising": ["using", "employing"],
     "demonstrate": ["show", "prove", "reveal"], "demonstrates": ["shows", "proves", "reveals"], "demonstrated": ["showed", "proved", "revealed"], "demonstrating": ["showing", "proving", "revealing"],
-    "facilitate": ["help", "ease", "enable"], "facilitates": ["helps", "eases", "enables"], "facilitated": ["helped", "eased", "enabled"],
+    "facilitate": ["enable", "support", "drive"], "facilitates": ["enables", "supports", "drives"], "facilitated": ["enabled", "supported"],
     "enhance": ["improve", "boost", "strengthen"], "enhances": ["improves", "boosts", "strengthens"], "enhanced": ["improved", "boosted", "strengthened"], "enhancing": ["improving", "boosting", "strengthening"],
     "leverages": ["uses", "harnesses"], "leveraged": ["used", "harnessed"], "leveraging": ["using", "harnessing"],
     "fosters": ["builds", "encourages", "supports"], "fostered": ["built", "encouraged", "supported"], "fostering": ["building", "encouraging", "supporting"],
@@ -184,7 +193,7 @@
     "effective": ["useful", "successful"],
     
     "frequently": ["often", "regularly"],
-    "rapidly": ["quickly", "fast", "swiftly"],
+    "rapidly": ["quickly", "swiftly"],
     "subsequently": ["later", "afterwards", "then"],
     
     
@@ -213,8 +222,8 @@
 
   var STRENGTH = {
     light: { phrase: 0.8, starter: 0.5, word: 0.2 },
-    medium: { phrase: 1, starter: 0.85, word: 0.45 },
-    strong: { phrase: 1, starter: 1, word: 0.65 }
+    medium: { phrase: 1, starter: 0.85, word: 0.6 },
+    strong: { phrase: 1, starter: 1, word: 1 }
   };
 
   // ---------------------------------------------------------------- helpers

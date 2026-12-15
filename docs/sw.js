@@ -1,7 +1,7 @@
 // Keeps TextMuse working offline: answers from the saved copy, then refreshes it in the background.
-var CACHE = "textmuse-v5";
+var CACHE = "textmuse-v6";
 var FILES = [
-  "./", "index.html", "style.css?v=9", "engine.js?v=3", "docx.js?v=2", "manifest.json",
+  "./", "index.html", "style.css?v=10", "engine.js?v=4", "docx.js?v=2", "ai.js?v=1", "manifest.json",
   "assets/logo.svg?v=2", "assets/favicon.svg?v=2", "assets/icon-192.png", "assets/icon-512.png",
   "faq.html", "how-it-works.html", "privacy.html", "terms.html"
 ];

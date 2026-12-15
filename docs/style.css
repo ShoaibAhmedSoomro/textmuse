@@ -208,14 +208,20 @@ img, svg { display: block; }
 .more summary:hover { color: var(--ink); }
 .more[open] { padding: 0.9rem 1rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .more[open] summary { margin-bottom: 0.75rem; }
+@media (min-width: 861px) { .more[open] { max-height: 42dvh; overflow-y: auto; } } /* keeps the text box usable */
 .field { display: block; margin-bottom: 0.35rem; font-size: 0.9375rem; font-weight: 600; }
-.more input[type="text"] {
+.more input[type="text"], .more input[type="password"], .more select {
   width: 100%; min-height: 2.5rem; padding: 0.45rem 0.7rem;
   border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink);
   font: 400 1rem/1.4 var(--font);
 }
-.more input[type="text"]:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+.more input:not([type="checkbox"]):focus, .more select:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
 .hint { margin: 0.4rem 0 0.8rem; color: var(--ink-2); font-size: 0.875rem; }
+.ai { margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1px solid var(--line); }
+.ai-box { margin-top: 0.6rem; }
+.ai-box .field { margin-top: 0.7rem; }
+.ai-note { margin: 0 0 0.2rem; padding: 0.55rem 0.75rem; border-radius: 10px; background: var(--accent-soft); color: var(--ink); font-size: 0.875rem; }
+.offline-badge.is-ai { background: var(--surface); color: var(--ink-2); border: 1px solid var(--line); }
 
 .btn-sm { min-height: 2.25rem; padding: 0.4rem 0.75rem; font-size: 0.875rem; }
 .btn-ghost { background: transparent; color: var(--ink-2); }
@@ -304,7 +310,7 @@ label.btn:has(+ .visually-hidden:focus-visible) { outline: 2px solid var(--accen
 /* ---------- Small screens ---------- */
 
 @media (max-width: 640px) {
-  .offline-badge { display: none; }
+  .offline-badge:not(.is-ai) { display: none; }
   .pane-head { flex-wrap: wrap; }
   .bar nav .btn { padding-left: 0.8rem; padding-right: 0.8rem; }
 }

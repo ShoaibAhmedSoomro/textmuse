@@ -2,7 +2,7 @@
 
 Make your writing sound natural. Paste text or open a file, press **Humanize**, copy the result.
 
-TextMuse runs entirely in your browser. There is no server and no AI model, and nothing you paste leaves your device. It works offline.
+TextMuse runs entirely in your browser. There is no server, and nothing you paste leaves your device. It works offline. An optional AI rewrite (off by default, under More options) sends the text to an AI provider you choose, with your own API key.
 
 ## Use it
 
@@ -21,11 +21,13 @@ docs/
   index.html      The tool (page + its script)
   engine.js       The rewriting rules and engine (also runs in Node)
   docx.js         Opens and saves Word files in the browser, keeping formatting
+  ai.js           Optional AI rewrite with your own API key (off by default)
   sw.js           Offline copy (service worker)
   style.css       The single stylesheet (light/dark follows the system)
   faq.html, how-it-works.html, privacy.html, terms.html
   manifest.json, assets/
 tests/engine.test.js   Checks for the engine
+tests/ai.test.js       Checks for the AI option (uses a fake provider, no network)
 PRODUCT.md, DESIGN.md  Product facts and design tokens
 ```
 
@@ -33,6 +35,7 @@ PRODUCT.md, DESIGN.md  Product facts and design tokens
 
 ```
 node tests/engine.test.js
+node tests/ai.test.js
 ```
 
 ## Change the rules

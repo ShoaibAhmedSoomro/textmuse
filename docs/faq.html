@@ -10,7 +10,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=2">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -25,7 +25,7 @@
 
   <main class="page" id="content">
 <h1>Help</h1>
-    <p class="lead">TextMuse swaps stiff, robotic-sounding phrases for plain, natural wording. It runs on your device, so nothing you paste is sent anywhere.</p>
+    <p class="lead">TextMuse swaps stiff, robotic-sounding phrases for plain, natural wording. It runs on your device, so nothing you paste is sent anywhere, unless you choose the optional AI.</p>
 
     <div class="note note-key">
       <h2>How to use it</h2>
@@ -99,14 +99,27 @@
       <details id="offline">
         <summary>Does it work without the internet?</summary>
         <div class="answer">
-<p>Yes. Everything runs on your device. Once the page has opened, it keeps working offline, and your browser keeps a copy so it opens offline next time too.</p>
+<p>Yes, unless you turn on the AI option. Everything else runs on your device. Once the page has opened, it keeps working offline, and your browser keeps a copy so it opens offline next time too.</p>
           <p>To add it to your phone or computer like an app, use your browser's <strong>Install app</strong> or <strong>Add to Home screen</strong> option.</p>
         </div>
       </details>
       <details id="private">
         <summary>Is my text saved or sent anywhere?</summary>
         <div class="answer">
-<p>No. Your text never leaves your device. It isn't uploaded, stored or seen by anyone. Only your settings (like Medium and the words you keep) are remembered by your browser. <a href="privacy.html">Read the privacy policy</a>.</p>
+<p>Not unless you turn on the AI option. Normally your text never leaves your device: it isn't uploaded, stored or seen by anyone. Only your settings (like Medium and the words you keep) are remembered by your browser. <a href="privacy.html">Read the privacy policy</a>.</p>
+        </div>
+      </details>
+      <details id="ai">
+        <summary>What is the AI option?</summary>
+        <div class="answer">
+<p>Under <strong>More options</strong>, you can tick <strong>Rewrite with an AI, using your own API key</strong>. TextMuse then asks an AI service you choose (such as Gemini, ChatGPT, Claude, DeepSeek or OpenRouter) to rewrite your text. This can change sentences more deeply than the built-in rules.</p>
+          <ul>
+            <li>You need your own API key from that service, and it charges your account.</li>
+            <li>Your text goes straight from your browser to that service. Quotes, numbers, citations, links and maths are swapped for placeholders first and put back afterwards. If the AI changes one, TextMuse shows an error and changes nothing.</li>
+            <li>The key is never saved. Reloading or closing the page forgets it.</li>
+            <li>The AI can't promise the exact word count, and it rewrites pasted text only. Word files are always rewritten on your device.</li>
+            <li>To keep everything on your own computer, pick <strong>Other / on this computer</strong> and point it at a local AI app such as Ollama (http://localhost:11434/v1) or LM Studio. For Ollama, allow this site with the OLLAMA_ORIGINS setting.</li>
+          </ul>
         </div>
       </details>
       <details id="free">
@@ -132,7 +145,7 @@
     <h2>More</h2>
     <ul class="guides">
       <li><a href="how-it-works.html"><strong>How it works</strong><span>What TextMuse changes, and what it leaves alone.</span></a></li>
-      <li><a href="privacy.html"><strong>Privacy</strong><span>Your text never leaves your device.</span></a></li>
+      <li><a href="privacy.html"><strong>Privacy</strong><span>What stays on your device, and what the AI option sends.</span></a></li>
     </ul>
   </main>
 

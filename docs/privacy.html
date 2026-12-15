@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Privacy · TextMuse</title>
-  <meta name="description" content="TextMuse runs on your device. Your text is never uploaded or stored.">
+  <meta name="description" content="TextMuse runs on your device. Your text is never uploaded or stored unless you turn on the optional AI.">
   <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0f1113" media="(prefers-color-scheme: dark)">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=2">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -25,8 +25,8 @@
 
   <main class="page" id="content">
 <h1>Privacy</h1>
-    <p class="meta">Last updated 14 December 2026</p>
-    <p class="lead">Short version: your text never leaves your device.</p>
+    <p class="meta">Last updated 15 December 2026</p>
+    <p class="lead">Short version: your text never leaves your device, unless you turn on the optional AI.</p>
 
     <h2>Your text and files</h2>
     <ul>
@@ -35,9 +35,17 @@
       <li>When you close the page, your text is gone.</li>
     </ul>
 
+    <h2>If you turn on the AI option</h2>
+    <ul>
+      <li>It is off by default, and stays off until you tick it each visit.</li>
+      <li>When it is on and you press Humanize, your text is sent directly from your browser to the AI service you picked. TextMuse has no server and sees nothing. That service's own privacy policy applies to what you send.</li>
+      <li>Quotes, numbers, citations, links and maths are replaced with placeholders before sending.</li>
+      <li>Your API key is kept only while the page is open. It is never saved.</li>
+    </ul>
+
     <h2>What your browser remembers</h2>
     <ul>
-      <li>Your settings: how much to change, the word-count option, the long-dash option, and your words to keep. You can clear them by clearing this site's data in your browser.</li>
+      <li>Your settings: how much to change, the word-count option, the long-dash option, your words to keep, and the AI provider, model and server address you chose (never the key). You can clear them by clearing this site's data in your browser.</li>
       <li>A copy of the app's own files, so it opens without the internet.</li>
     </ul>
 

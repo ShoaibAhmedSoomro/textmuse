@@ -96,4 +96,19 @@ console.log("  100k words: " + ms + " ms");
 
 assert.strictEqual(countWords("Hello, world — 42 !"), 3);
 assert.strictEqual(rewrite("").text, "");
+
+// Strong changes at least as much as Medium on typical AI-style text, word count held.
+const aiStyle = "In today's rapidly evolving digital landscape, artificial intelligence plays a crucial role in transforming how organizations operate. Furthermore, it is important to note that these technologies facilitate significant improvements in efficiency and productivity. Moreover, businesses that leverage AI tools can gain a substantial competitive advantage.";
+for (let seed = 0; seed < 20; seed++) {
+  const m = rewrite(aiStyle, { strength: "medium", seed }), s = rewrite(aiStyle, { strength: "strong", seed });
+  assert.ok(s.changes >= m.changes - 1, "strong " + s.changes + " < medium " + m.changes);
+  assert.strictEqual(s.wordsAfter, s.wordsBefore);
+  assert.ok(!/(help|ease) (real|major|clear)/.test(s.text + m.text), s.text);
+}
+// New phrases must fit every position they can appear in.
+for (const [src, bad] of [["This will ensure that the data is safe.", /will (secure|support) that/],
+                          ["They used that leverage to negotiate.", /that (use|harness)/],
+                          ["Firms achieve competitive advantage through scale.", /achieve (head start|edge over)/]]) {
+  for (let seed = 0; seed < 40; seed++) assert.ok(!bad.test(rewrite(src, { strength: "strong", seed, keepWordCount: false }).text), src);
+}
 console.log("engine.test.js: ok");

@@ -23,7 +23,7 @@ Static HTML/CSS/JS in `docs/`, no build step. Opens directly from disk (file://)
 - File types: Word .docx (formatting kept, saved back as .docx), .txt, .md, .tex.
 - Word count is kept exactly when "Keep the same word count" is on (default).
 - About 260 rewriting rules in `docs/engine.js`. No sentence restructuring, grammar checking or fact checking.
-- Text never leaves the device; only settings are stored, in localStorage.
+- Text never leaves the device unless the user turns on the optional AI (their own key, their chosen provider); only settings are stored, in localStorage, never the key.
 
 ## Brand Commitments
 - Name: TextMuse. No author credits, donation, sponsor, badge, social-proof or comparison content anywhere.
@@ -36,7 +36,7 @@ No testimonials, metrics or screenshots are to be shown. Do not invent any.
 1. The tool is the home page; nothing stands between the visitor and the first result.
 2. Every instruction fits in one short sentence.
 3. When something goes wrong, say so plainly and offer one obvious next step.
-4. Private by construction: no network requests with user text, ever.
+4. Private by construction: no network requests with user text, except the opt-in AI the user switches on each visit.
 5. No promotion, ever.
 
 ## Accessibility & Inclusion

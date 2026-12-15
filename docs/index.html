@@ -10,14 +10,14 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=2">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body class="tool-page">
   <a class="skip" href="#input">Skip to the text box</a>
 
   <header class="bar">
     <a class="brand" href="index.html" aria-label="TextMuse home"><img src="assets/logo.svg?v=2" alt="">TextMuse</a>
-    <span class="offline-badge" title="Your text never leaves this device">Works offline</span>
+    <span class="offline-badge" id="badge" title="Your text never leaves this device">Works offline</span>
     <nav aria-label="Main">
       <a href="faq.html">Help</a>
     </nav>
@@ -59,13 +59,30 @@
             <label><input type="radio" name="strength" value="strong"><span>Strong</span></label>
           </div>
         </fieldset>
-        <label class="check"><input type="checkbox" id="keep" checked>Keep the same word count</label>
+        <label class="check"><input type="checkbox" id="keep" checked><span id="keep-text">Keep the same word count</span></label>
         <details class="more">
           <summary>More options</summary>
           <label class="field" for="protect">Words to keep unchanged</label>
           <input type="text" id="protect" placeholder="e.g. photosynthesis, Smith Model" autocomplete="off">
           <p class="hint">Separate with commas. Quotes, numbers, citations, links and maths are always kept.</p>
           <label class="check"><input type="checkbox" id="dashes" checked>Replace long dashes (—) with commas</label>
+          <div class="ai">
+            <label class="check"><input type="checkbox" id="ai-on">Rewrite with an AI, using your own API key</label>
+            <div class="ai-box" id="ai-box" hidden>
+              <p class="ai-note">Your text is sent to the provider you pick, and your account there is charged. Quotes, numbers, citations, links and maths are hidden from the AI and put back after. The key is never saved: it is forgotten when you close or reload this page.</p>
+              <label class="field" for="ai-provider">Provider</label>
+              <select id="ai-provider"></select>
+              <label class="field" for="ai-model">Model</label>
+              <input type="text" id="ai-model" autocomplete="off" spellcheck="false">
+              <div id="ai-url-wrap" hidden>
+                <label class="field" for="ai-url">Server address</label>
+                <input type="text" id="ai-url" placeholder="http://localhost:11434/v1" autocomplete="off" spellcheck="false">
+              </div>
+              <label class="field" for="ai-key">API key</label>
+              <input type="password" id="ai-key" autocomplete="off" spellcheck="false" placeholder="Paste your key">
+              <p class="hint">Word files are always rewritten on this device, without the AI.</p>
+            </div>
+          </div>
         </details>
       </div>
     </section>
@@ -96,8 +113,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="engine.js?v=3"></script>
+  <script src="engine.js?v=4"></script>
   <script src="docx.js?v=2"></script>
+  <script src="ai.js?v=1"></script>
   <script>
     (function () {
       "use strict";
@@ -113,10 +131,31 @@
       if (saved.dashes === false) $("dashes").checked = false;
       if (typeof saved.protect === "string") $("protect").value = saved.protect;
 
+      // ---------- optional AI (bring your own key). Provider, model and address are remembered; the key and the on/off switch are not.
+      var P = TextMuseAI.PROVIDERS;
+      Object.keys(P).forEach(function (id) { $("ai-provider").add(new Option(P[id].name, id)); });
+      if (P[saved.aiProvider]) $("ai-provider").value = saved.aiProvider;
+      $("ai-model").value = saved.aiModel || P[$("ai-provider").value].model;
+      $("ai-url").value = saved.aiUrl || "";
+      function aiUi() {
+        var on = $("ai-on").checked, p = P[$("ai-provider").value];
+        $("ai-box").hidden = !on;
+        $("ai-url-wrap").hidden = !p.custom;
+        $("keep-text").textContent = on ? "Keep about the same length" : "Keep the same word count"; // an AI can't guarantee it
+        $("badge").textContent = on ? "AI on: text is sent out" : "Works offline";
+        $("badge").title = on ? "Your text is sent to " + p.name : "Your text never leaves this device";
+        $("badge").classList.toggle("is-ai", on);
+      }
+      $("ai-on").addEventListener("change", aiUi);
+      $("ai-provider").addEventListener("change", function () { $("ai-model").value = P[this.value].model; aiUi(); settings(); });
+      ["ai-model", "ai-url"].forEach(function (id) { $(id).addEventListener("change", function () { settings(); }); });
+      aiUi();
+
       function settings() {
         var s = {
           strength: document.querySelector('input[name="strength"]:checked').value,
-          keep: $("keep").checked, dashes: $("dashes").checked, protect: $("protect").value
+          keep: $("keep").checked, dashes: $("dashes").checked, protect: $("protect").value,
+          aiProvider: $("ai-provider").value, aiModel: $("ai-model").value, aiUrl: $("ai-url").value
         };
         try { localStorage.setItem("textmuse-settings", JSON.stringify(s)); } catch (e) {}
         return s;
@@ -208,6 +247,7 @@
 
       function run() {
         var text = input.value;
+        if (go.disabled) return; // a rewrite is still running
         if (!text.trim()) { toast("Paste some text first."); input.focus(); return; }
         var s = settings();
         var opts = {
@@ -231,13 +271,28 @@
           }).then(function () { go.disabled = false; });
           return;
         }
+        if ($("ai-on").checked) {
+          var p = P[$("ai-provider").value];
+          go.disabled = true;
+          $("out-stats").textContent = "Waiting for " + p.name + "…";
+          TextMuseAI.rewrite(text, {
+            provider: $("ai-provider").value, key: $("ai-key").value, model: s.aiModel, url: s.aiUrl,
+            strength: s.strength, keepWordCount: s.keep, protect: opts.protect
+          }).then(function (out) {
+            done({ text: out, html: "", ai: p.name, hidden: 0,
+                   wordsBefore: TextMuse.countWords(text), wordsAfter: TextMuse.countWords(out) });
+          }, function (err) {
+            $("out-stats").textContent = err.message; // stays on screen, unlike a toast
+          }).then(function () { go.disabled = false; });
+          return;
+        }
         done(TextMuse.rewrite(text, opts));
       }
 
       function done(r) {
         state.result = r;
         render();
-        var parts = [r.changes ? "Changed " + plural(r.changes, "place") : "Nothing needed changing"];
+        var parts = [r.ai ? "Rewritten by " + r.ai : r.changes ? "Changed " + plural(r.changes, "place") : "Nothing needed changing"];
         parts.push(r.wordsAfter === r.wordsBefore
           ? plural(r.wordsAfter, "word") + ", same as before"
           : r.wordsBefore + " → " + plural(r.wordsAfter, "word"));
@@ -257,8 +312,10 @@
         if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); run(); }
       });
       // Changing a setting after a rewrite redoes it, so the result always matches the settings shown.
-      ["keep", "dashes", "protect"].forEach(function (id) { $(id).addEventListener("change", function () { if (state.result) run(); }); });
-      $("strength").addEventListener("change", function () { if (state.result) run(); });
+      // Not for AI results: each AI rewrite costs the user money, so only the buttons start one.
+      function redo() { if (state.result && !state.result.ai && !$("ai-on").checked) run(); }
+      ["keep", "dashes", "protect"].forEach(function (id) { $(id).addEventListener("change", redo); });
+      $("strength").addEventListener("change", redo);
 
       // ---------- copy and download
       copyBtn.addEventListener("click", function () {
